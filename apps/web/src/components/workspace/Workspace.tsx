@@ -51,6 +51,7 @@ export function Workspace({ initial, realtime }: { initial: AttemptView; realtim
   );
   const [deployOpen, setDeployOpen] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
+  const [phoneNotice, setPhoneNotice] = useState(true);
   const [engineBusy, setEngineBusy] = useState(false);
   const [view, setView] = useState(initial);
   const [open, setOpen] = useState(initial.scenario.entryFile);
@@ -233,9 +234,9 @@ export function Workspace({ initial, realtime }: { initial: AttemptView; realtim
   const current = stepDone.indexOf(false);
 
   return (
-    <div className="grid h-screen grid-cols-[210px_minmax(0,1fr)_380px] grid-rows-[52px_minmax(0,1fr)_240px] bg-console-bg text-sm text-console-text max-lg:grid-cols-[180px_minmax(0,1fr)] max-lg:grid-rows-[52px_minmax(0,1fr)_240px_200px]">
+    <div className="grid h-screen grid-cols-[210px_minmax(0,1fr)_380px] grid-rows-[52px_minmax(0,1fr)_240px] bg-console-bg text-sm text-console-text max-lg:grid-cols-[180px_minmax(0,1fr)] max-lg:grid-rows-[52px_minmax(0,1fr)_240px_200px] max-md:h-auto max-md:min-h-screen max-md:grid-cols-1 max-md:grid-rows-none">
       {/* ------------------------------------------------ top bar */}
-      <header className="col-span-full flex items-center gap-4 border-b border-console-raised bg-console-panel px-3.5">
+      <header className="col-span-full flex items-center gap-4 border-b border-console-raised bg-console-panel px-3.5 max-md:flex-wrap max-md:gap-2 max-md:py-2">
         <Link
           href="/dashboard"
           title="Back to dashboard (your work is saved)"
@@ -322,10 +323,29 @@ export function Workspace({ initial, realtime }: { initial: AttemptView; realtim
         </button>
       </header>
 
+      {/* ------------------------------------------------ phone notice */}
+      {phoneNotice && (
+        <div
+          role="note"
+          className="col-span-full flex items-center gap-3 border-b border-console-raised bg-warn/15 px-3.5 py-2 text-xs text-console-text md:hidden"
+        >
+          <span aria-hidden="true">ⓘ</span>
+          <span className="flex-1">Prodlike works best on a tablet or laptop.</span>
+          <button
+            type="button"
+            onClick={() => setPhoneNotice(false)}
+            aria-label="Dismiss notice"
+            className="grid h-8 w-8 place-items-center rounded-sm hover:bg-console-raised"
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+      )}
+
       {/* ------------------------------------------------ explorer */}
       <nav
         aria-label="Explorer"
-        className="flex min-h-0 flex-col border-r border-console-raised bg-console-panel"
+        className="flex min-h-0 flex-col border-r border-console-raised bg-console-panel max-md:h-56 max-md:border-b max-md:border-r-0"
       >
         <div className="px-3.5 py-3 text-[11px] font-semibold uppercase tracking-widest text-console-muted">
           Explorer
@@ -345,7 +365,7 @@ export function Workspace({ initial, realtime }: { initial: AttemptView; realtim
       </nav>
 
       {/* ------------------------------------------------ editor */}
-      <section aria-label="Editor" className="flex min-h-0 flex-col">
+      <section aria-label="Editor" className="flex min-h-0 flex-col max-md:h-[60vh]">
         <div className="flex h-[38px] items-center border-b border-console-raised px-3">
           <span className="border-b-2 border-accent-live py-2.5 font-mono text-[13px] text-white">
             {open.split('/').pop()}
@@ -379,7 +399,7 @@ export function Workspace({ initial, realtime }: { initial: AttemptView; realtim
       {/* ------------------------------------------------ system */}
       <aside
         aria-label="System"
-        className="row-span-2 flex min-h-0 flex-col border-l border-console-raised bg-console-panel max-lg:col-span-full max-lg:row-span-1"
+        className="row-span-2 flex min-h-0 flex-col border-l border-console-raised bg-console-panel max-lg:col-span-full max-lg:row-span-1 max-md:h-[70vh] max-md:border-l-0 max-md:border-t"
       >
         <SystemPanel
           engine={engine}
@@ -398,7 +418,7 @@ export function Workspace({ initial, realtime }: { initial: AttemptView; realtim
       {/* ------------------------------------------------ terminal / tests */}
       <section
         aria-label="Terminal and test results"
-        className="col-span-2 flex min-h-0 flex-col border-t border-console-raised max-lg:col-span-full"
+        className="col-span-2 flex min-h-0 flex-col border-t border-console-raised max-lg:col-span-full max-md:h-[50vh]"
       >
         <div
           role="tablist"
@@ -421,7 +441,7 @@ export function Workspace({ initial, realtime }: { initial: AttemptView; realtim
               )}
             </button>
           ))}
-          <span className="ml-auto text-[11px] uppercase tracking-widest text-console-muted">
+          <span className="ml-auto text-[11px] uppercase tracking-widest text-console-muted max-md:hidden">
             sandbox · node 20 · isolated
           </span>
         </div>
