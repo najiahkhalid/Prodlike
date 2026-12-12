@@ -42,6 +42,18 @@ Every control below names the automated test that proves it, so this page stays 
     Recorded in `package.json` (`pnpm.auditConfig.ignoreGhsas`) so the CI audit stays strict for everything else.
     Revisit when moving to zod 4.
 
+## Dependency audit (2026-12-12)
+
+- **Before:** the same lockfile that passed on 2026-11-22 now failed the gate with 6 high and 1 critical advisory,
+  all transitive: `cross-spawn@7.0.6` (critical `GHSA-ghv9-86vm-4v8m` plus `GHSA-m6qr-m48x-3xhh` and
+  `GHSA-w3gc-668g-rf8f`, pulled in through `@react-three/drei` and `cross-env`), `engine.io@6.6.11`
+  (`GHSA-v775-f652-7rv6`, `GHSA-c8pq-854x-25q2`, via Socket.IO) and `ws@8.21.3` (`GHSA-37g9-w4hg-h9qr`).
+- **Fixed by overrides** (same major version, no API change): `cross-spawn` 7.1.2, `engine.io` 6.6.13,
+  `ws` 8.23.2. No application code changed, so the suite results are unaffected.
+- **After:** 0 critical, 0 high, 13 moderate. The remaining moderates need a major upgrade of Next.js
+  (15.5.29), NestJS (11) or the `qs`/`uuid`/`yaml`/`postcss`/`file-type` majors, and are tracked with the
+  v1.0 dependency refresh rather than rushed into a documentation pull request.
+
 ## Known limitations
 
 - **The API can control Docker.** It needs the Docker socket to start sandboxes, which is equivalent to root on the
