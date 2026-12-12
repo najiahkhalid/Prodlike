@@ -1,5 +1,6 @@
 import type { Me } from '@prodlike/shared';
 import { AppSidebar } from './AppSidebar';
+import { MobileNav } from './MobileNav';
 
 /** Layout for every signed-in page: role sidebar + main column. */
 export function AppShell({
@@ -19,8 +20,12 @@ export function AppShell({
 }) {
   return (
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
+      {/* Phones: slim top bar + slide-in drawer instead of the sidebar above the content. */}
+      <MobileNav title={title}>
+        <AppSidebar me={me} active={active} />
+      </MobileNav>
       {/* The column is navy full-height; the sidebar inside stays pinned while the page scrolls. */}
-      <div className="bg-secondary">
+      <div className="hidden bg-secondary md:block">
         <AppSidebar me={me} active={active} />
       </div>
       <main className="min-w-0 px-4 py-7 md:px-9">
