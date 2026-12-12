@@ -8,7 +8,7 @@ import { ADMIN, finishTour, logIn, signUp, uniqueEmail } from './helpers';
  * Phase 6B quality gates on the production build (docs/evidence):
  *   NFR-07 accessibility: axe (WCAG 2.1 A/AA), no serious or critical violations; keyboard-only use.
  *   NFR-01 performance:   largest contentful paint under 2.5 s on key pages.
- *   NFR-08 responsive:    no horizontal scrolling at 768 px.
+ *   NFR-08 responsive:    no horizontal scrolling at 768 px or at 375 px (phone).
  *   Security:             the Content-Security-Policy never blocks anything the app needs.
  */
 test.setTimeout(150_000);
@@ -85,14 +85,17 @@ async function visit(page: Page, path: string, name: string, info: TestInfo, opt
   await expectAccessible(page, name, info);
 }
 
-async function noHorizontalScroll(page: Page, path: string) {
+/** A narrow iPhone-sized viewport: the layout must also work below the 768 px tablet breakpoint. */
+const PHONE = { width: 375, height: 812 };
+
+async function noHorizontalScroll(page: Page, path: string, width: number) {
   await page.goto(path, { waitUntil: 'load' });
   await expect(page.locator('h1').first()).toBeVisible();
   const { scroll, client } = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     client: document.documentElement.clientWidth,
   }));
-  expect.soft(scroll, `horizontal scroll on ${path} at 768 px`).toBeLessThanOrEqual(client + 1);
+  expect.soft(scroll, `horizontal scroll on ${path} at ${width} px`).toBeLessThanOrEqual(client + 1);
 }
 
 test('public pages: accessible, fast, responsive', async ({ page }, info) => {
@@ -102,7 +105,9 @@ test('public pages: accessible, fast, responsive', async ({ page }, info) => {
   await visit(page, '/signup', 'signup', info);
   await visit(page, '/forgot-password', 'forgot-password', info);
   await page.setViewportSize({ width: 768, height: 1024 });
-  for (const path of ['/', '/login', '/signup']) await noHorizontalScroll(page, path);
+  for (const path of ['/', '/login', '/signup']) await noHorizontalScroll(page, path, 768);
+  await page.setViewportSize(PHONE);
+  for (const path of ['/', '/login', '/signup']) await noHorizontalScroll(page, path, 375);
   expect(problems).toEqual([]);
 });
 
@@ -117,7 +122,11 @@ test('learner pages: accessible, fast, responsive', async ({ page }, info) => {
   await visit(page, '/settings', 'settings', info);
   await page.setViewportSize({ width: 768, height: 1024 });
   for (const path of ['/dashboard', '/scenarios', '/scenarios/discount-bug', '/progress', '/settings']) {
-    await noHorizontalScroll(page, path);
+    await noHorizontalScroll(page, path, 768);
+  }
+  await page.setViewportSize(PHONE);
+  for (const path of ['/dashboard', '/scenarios', '/scenarios/discount-bug', '/progress', '/settings']) {
+    await noHorizontalScroll(page, path, 375);
   }
   expect(problems).toEqual([]);
 });
@@ -154,7 +163,7 @@ test('instructor pages: accessible, fast, responsive', async ({ page }, info) =>
     `/instructor/assignments/${assignmentId}`,
     '/instructor/builder',
   ]) {
-    await noHorizontalScroll(page, path);
+    await noHorizontalScroll(page, path, 768);
   }
   expect(problems).toEqual([]);
 });
@@ -167,7 +176,8 @@ test('admin pages: accessible and responsive', async ({ page }, info) => {
   await visit(page, '/admin/users', 'admin-users', info);
   await visit(page, '/admin/sandboxes', 'admin-sandboxes', info);
   await page.setViewportSize({ width: 768, height: 1024 });
-  for (const path of ['/admin', '/admin/users', '/admin/sandboxes']) await noHorizontalScroll(page, path);
+  for (const path of ['/admin', '/admin/users', '/admin/sandboxes'])
+    await noHorizontalScroll(page, path, 768);
   expect(problems).toEqual([]);
 });
 
@@ -303,6 +313,6 @@ test('workspace and debrief: accessible, fast (needs Docker)', async ({ page }, 
 
   await visit(page, `/attempts/${id}/debrief`, 'debrief', info, { lcp: true });
   await page.setViewportSize({ width: 768, height: 1024 });
-  await noHorizontalScroll(page, `/attempts/${id}/debrief`);
+  await noHorizontalScroll(page, `/attempts/${id}/debrief`, 768);
   expect(problems).toEqual([]);
 });
