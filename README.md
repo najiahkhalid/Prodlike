@@ -6,6 +6,19 @@ CS344 Web Engineering · NUST SEECS · Team Prodlike: Najiah Khalid (lead), Zees
 
 > **Status: Phase 6B (Quality gates).** Every page passes an automated WCAG 2.1 AA scan with zero violations, works by keyboard and at 768 px, and loads well inside the 2.5 s LCP budget (Lighthouse 100 for performance and accessibility). A k6 load test ran 20 concurrent sandboxes with no errors. Security headers, a dependency-audit gate and a documented security review are in place, and members can edit their profile and password. Evidence: `docs/evidence/`, `docs/security.md`. Next: Phase 6C, the pilot and the v1.0.0 release.
 
+## For graders
+
+Zero to a running site, in order:
+
+1. **Prerequisites:** Node 20+, pnpm 9 (`corepack enable`) and Docker Desktop (WSL2 backend on Windows).
+2. **Install and configure:** `pnpm install`, then copy the three env files as shown in [Getting started](#getting-started): `cp .env.example .env`, `cp apps/api/.env.example apps/api/.env`, `cp apps/web/.env.example apps/web/.env.local`.
+3. **Database:** `docker compose -f infra/docker-compose.yml --env-file .env up -d postgres`.
+4. **Schema and seed data:** `pnpm db:migrate`, then `pnpm --filter @prodlike/api db:seed` (admin account and badges).
+5. **Sandbox images:** `pnpm scenarios:build`; the first run takes a few minutes.
+6. **Run it:** `pnpm dev`, then open <http://localhost:3000>. **If port 3000 is busy**, run the web app with `pnpm --filter @prodlike/web exec next dev -p 3005` and start the API with `WEB_ORIGIN=http://localhost:3005 APP_URL=http://localhost:3005 pnpm --filter @prodlike/api dev`.
+7. **Accounts:** admin `admin@prodlike.local` / `change-me-please`; sign up as a learner or instructor at `/signup`, or click "Try a 5-minute demo" on the landing page.
+8. **Data model without Prisma:** plain PostgreSQL in [`infra/db/schema.sql`](infra/db/schema.sql), ER diagram in [`docs/er-diagram.md`](docs/er-diagram.md).
+
 ## Repository layout
 
 | Path               | What it is                                                                                          |
