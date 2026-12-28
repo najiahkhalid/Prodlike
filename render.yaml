@@ -2,7 +2,7 @@
 # infra/render/Dockerfile. Free Postgres expires 30 days after creation.
 services:
   - type: web
-    name: prodlike
+    name: prodlike-app
     runtime: docker
     plan: free
     region: singapore
