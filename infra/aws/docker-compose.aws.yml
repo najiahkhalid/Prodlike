@@ -1,0 +1,13 @@
+# Server overrides for infra/docker-compose.yml, used by infra/aws/setup.sh.
+services:
+  postgres:
+    ports: !reset [] # the database is not reachable from outside the compose network
+  api:
+    environment:
+      WEB_ORIGIN: https://${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+      APP_URL: https://${SITE_ADDRESS}
+      SANDBOX_POOL_SIZE: '1'
+  caddy:
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+      CADDY_CERTS: 'admin off' # any harmless global option: replaces local_certs

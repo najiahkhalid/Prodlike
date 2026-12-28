@@ -1,9 +1,10 @@
 # HTTPS on localhost with a locally-trusted certificate (NFR-12, ADR-001).
+# infra/aws sets CADDY_CERTS and SITE_ADDRESS to get a public certificate on a server instead.
 {
-	local_certs
+	{$CADDY_CERTS:local_certs}
 }
 
-localhost {
+{$SITE_ADDRESS:localhost} {
 	encode gzip
 
 	# Security headers for every response (docs/security.md). "defer" applies them after the
